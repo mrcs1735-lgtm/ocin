@@ -1,630 +1,100 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/fun_facts.dart';
-import '../data/lessons.dart';
-import '../data/sky_events.dart';
-import '../models/lesson.dart';
-import '../services/gamification_service.dart';
 import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
-import '../widgets/mascot.dart';
+import '../widgets/ocin_sidebar.dart';
 
-class HomeScreen extends StatelessWidget {
+/// Beranda cozy: hanya maskot Ocin di tengah latar kabin pesawat.
+/// Saat baru dibuka, Ocin menyapa lewat bubble text yang lalu menghilang.
+class HomeScreen extends StatefulWidget {
   final PreferencesService prefs;
-  final void Function(Lesson lesson) onOpenLesson;
+  final VoidCallback onOpenMenu;
   final VoidCallback onOpenChat;
-  final VoidCallback onOpenNotifications;
-  final VoidCallback onOpenAchievements;
-  final VoidCallback onOpenShop;
-  final VoidCallback onOpenDailyQuest;
-  final VoidCallback onOpenProfile;
 
   const HomeScreen({
     super.key,
     required this.prefs,
-    required this.onOpenLesson,
+    required this.onOpenMenu,
     required this.onOpenChat,
-    required this.onOpenNotifications,
-    required this.onOpenAchievements,
-    required this.onOpenShop,
-    required this.onOpenDailyQuest,
-    required this.onOpenProfile,
-  });
-
-  Lesson? get _lastLesson {
-    final id = prefs.lastLessonId;
-    if (id == null) return null;
-    for (final lesson in lessons) {
-      if (lesson.id == id) return lesson;
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final last = _lastLesson;
-    final next = last ?? lessons.first;
-    final total = lessons.length;
-    final done = prefs.completedLessonCount.clamp(0, total);
-    final progress = total == 0 ? 0.0 : done / total;
-
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _TopBar(
-                name: prefs.userName,
-                levelLabel:
-                    'Lv ${GamificationService.levelForXp(prefs.quizXp)}.${divisionForLevel(GamificationService.levelForXp(prefs.quizXp)).label}',
-                photoPath: prefs.profilePhotoPath,
-                stars: prefs.quizXp,
-                onProfile: onOpenProfile,
-                onNotifications: onOpenNotifications,
-              ),
-              const SizedBox(height: 14),
-              const _MascotFactCard(),
-              const SizedBox(height: 14),
-              _ProgressAndContinueCard(
-                progress: progress,
-                done: done,
-                total: total,
-                lesson: next,
-                isResume: last != null,
-                onContinue: () => onOpenLesson(next),
-              ),
-              const SizedBox(height: 16),
-              _QuickMenuRow(
-                onAchievements: onOpenAchievements,
-                onShop: onOpenShop,
-                onChat: onOpenChat,
-                onDailyQuest: onOpenDailyQuest,
-              ),
-              const SizedBox(height: 16),
-              const _SkyPhenomenonCard(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  final String name;
-  final String levelLabel;
-  final String? photoPath;
-  final int stars;
-  final VoidCallback onProfile;
-  final VoidCallback onNotifications;
-
-  const _TopBar({
-    required this.name,
-    required this.levelLabel,
-    required this.photoPath,
-    required this.stars,
-    required this.onProfile,
-    required this.onNotifications,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        InkWell(
-          onTap: onProfile,
-          borderRadius: BorderRadius.circular(18),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: OcinColors.surface,
-                backgroundImage: photoPath != null
-                    ? FileImage(File(photoPath!))
-                    : null,
-                child: photoPath == null
-                    ? const Icon(
-                        Icons.person_rounded,
-                        color: Colors.white,
-                        size: 26,
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 10),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 160),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: OcinColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      levelLabel,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: OcinColors.lilac,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Spacer(),
-        _PillIcon(
-          icon: Icons.star_rounded,
-          iconColor: OcinColors.amber,
-          label: '$stars',
-        ),
-        const SizedBox(width: 8),
-        InkWell(
-          onTap: onNotifications,
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: OcinColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: OcinColors.line),
-            ),
-            child: const Icon(
-              Icons.notifications_none_rounded,
-              color: OcinColors.ink,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _PillIcon extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  const _PillIcon({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-  });
+class _HomeScreenState extends State<HomeScreen> {
+  static const _bubbleDuration = Duration(seconds: 8);
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: BoxDecoration(
-        color: OcinColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: OcinColors.line),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: iconColor, size: 18),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: OcinColors.ink,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-enum SpaceDivision { astrion, cosmera, astrovex }
-
-extension on SpaceDivision {
-  String get label => switch (this) {
-    SpaceDivision.astrion => 'Astrion',
-    SpaceDivision.cosmera => 'Cosmera',
-    SpaceDivision.astrovex => 'Astrovex',
-  };
-}
-
-SpaceDivision divisionForLevel(int level) {
-  if (level <= 2) return SpaceDivision.astrion;
-  if (level <= 5) return SpaceDivision.cosmera;
-  return SpaceDivision.astrovex;
-}
-
-class _MascotFactCard extends StatefulWidget {
-  const _MascotFactCard();
-
-  @override
-  State<_MascotFactCard> createState() => _MascotFactCardState();
-}
-
-class _MascotFactCardState extends State<_MascotFactCard> {
-  static const _rotationInterval = Duration(minutes: 2);
-  Timer? _timer;
-  int _index = 0;
+  bool _showBubble = true;
+  Timer? _bubbleTimer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(_rotationInterval, (_) {
+    _bubbleTimer = Timer(_bubbleDuration, () {
       if (!mounted) return;
-      setState(() => _index = (_index + 1) % funFacts.length);
+      setState(() => _showBubble = false);
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _bubbleTimer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final fact = funFacts[_index];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        const HamsterMascot(size: 110, mood: MascotMood.wink),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  decoration: BoxDecoration(
-                    color: OcinColors.surface.withValues(alpha: 0.95),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(18),
-                      topRight: Radius.circular(18),
-                      bottomRight: Radius.circular(18),
-                      bottomLeft: Radius.circular(4),
-                    ),
-                    border: Border.all(color: OcinColors.line),
-                    boxShadow: [
-                      BoxShadow(
-                        color: OcinColors.indigo.withValues(alpha: 0.18),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Hai! Ocin punya fakta seru ✨',
-                        style: TextStyle(
-                          color: OcinColors.mint,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 350),
-                        child: Text(
-                          fact.body,
-                          key: ValueKey(fact.body),
-                          style: const TextStyle(
-                            color: OcinColors.ink,
-                            fontSize: 13,
-                            height: 1.45,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Sumber: ${fact.source.label}',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: OcinColors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProgressAndContinueCard extends StatelessWidget {
-  final double progress;
-  final int done;
-  final int total;
-  final Lesson lesson;
-  final bool isResume;
-  final VoidCallback onContinue;
-
-  const _ProgressAndContinueCard({
-    required this.progress,
-    required this.done,
-    required this.total,
-    required this.lesson,
-    required this.isResume,
-    required this.onContinue,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = (progress * 100).round();
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: OcinColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: OcinColors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Progress belajarmu 📈',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              SizedBox(
-                width: 112,
-                height: 112,
-                child: CustomPaint(
-                  painter: _PieProgressPainter(progress: progress),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '$percent%',
-                          style: const TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: OcinColors.ink,
-                          ),
-                        ),
-                        Text(
-                          '$done/$total',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: OcinColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: IgnorePointer(child: _LivingWorld())),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      isResume ? 'Lanjutkan belajar' : 'Mulai belajar',
-                      style: const TextStyle(
-                        color: OcinColors.muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      lesson.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: OcinColors.ink,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      lesson.summary,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: OcinColors.muted,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 38,
-                      child: FilledButton(
-                        onPressed: onContinue,
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          minimumSize: const Size(0, 38),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.85, end: 1).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutBack,
+                            ),
+                          ),
+                          child: child,
                         ),
-                        child: Text(isResume ? 'Lanjutkan' : 'Mulai'),
                       ),
+                      child: _showBubble
+                          ? const _SpeechBubble(
+                              key: ValueKey('ocin-bubble'),
+                              message: 'Hai! Aku Ocin. Ketuk aku kalau mau ngobrol ya!',
+                            )
+                          : const SizedBox(
+                              key: ValueKey('ocin-bubble-hidden'),
+                              height: 24,
+                            ),
                     ),
+                    _MascotStage(onTap: widget.onOpenChat),
                   ],
                 ),
               ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PieProgressPainter extends CustomPainter {
-  final double progress;
-  const _PieProgressPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2;
-    final bg = Paint()
-      ..color = OcinColors.line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
-    final fg = Paint()
-      ..shader = const LinearGradient(
-        colors: [OcinColors.mint, OcinColors.indigo, OcinColors.lilac],
-      ).createShader(Rect.fromCircle(center: center, radius: radius))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawCircle(center, radius - 6, bg);
-    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius - 6),
-      -math.pi / 2,
-      sweep,
-      false,
-      fg,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PieProgressPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-class _QuickMenuRow extends StatelessWidget {
-  final VoidCallback onAchievements;
-  final VoidCallback onShop;
-  final VoidCallback onChat;
-  final VoidCallback onDailyQuest;
-
-  const _QuickMenuRow({
-    required this.onAchievements,
-    required this.onShop,
-    required this.onChat,
-    required this.onDailyQuest,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickMenuItem(
-            emoji: '🏆',
-            label: 'Achievments',
-            color: OcinColors.amber,
-            onTap: onAchievements,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickMenuItem(
-            emoji: '🛍️',
-            label: 'Shop',
-            color: OcinColors.peach,
-            onTap: onShop,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickMenuItem(
-            emoji: '💬',
-            label: 'Chat',
-            color: OcinColors.mint,
-            onTap: onChat,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickMenuItem(
-            emoji: '📅',
-            label: 'Daily Quest',
-            color: OcinColors.lilac,
-            onTap: onDailyQuest,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _QuickMenuItem extends StatelessWidget {
-  final String emoji;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickMenuItem({
-    required this.emoji,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: OcinColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: OcinColors.line),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 22)),
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: OcinColors.ink,
+            Positioned(
+              top: 8,
+              left: 8,
+              child: SidebarMenuButton(
+                key: const Key('open-sidebar'),
+                onTap: widget.onOpenMenu,
               ),
             ),
           ],
@@ -634,23 +104,229 @@ class _QuickMenuItem extends StatelessWidget {
   }
 }
 
-class _SkyPhenomenonCard extends StatefulWidget {
-  const _SkyPhenomenonCard();
+/// Bubble ucapan Ocin dengan ekor kecil menunjuk ke maskot.
+class _SpeechBubble extends StatelessWidget {
+  final String message;
+
+  const _SpeechBubble({super.key, required this.message});
 
   @override
-  State<_SkyPhenomenonCard> createState() => _SkyPhenomenonCardState();
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            constraints: const BoxConstraints(maxWidth: 260),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: OcinColors.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: OcinColors.amber.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x55000000),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Fredoka',
+                fontSize: 14,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
+                color: OcinColors.ink,
+              ),
+            ),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -1),
+            child: Transform.rotate(
+              angle: 0.7854,
+              child: Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: OcinColors.surface,
+                  border: Border(
+                    right: BorderSide(
+                      color: OcinColors.amber.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                    bottom: BorderSide(
+                      color: OcinColors.amber.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _SkyPhenomenonCardState extends State<_SkyPhenomenonCard> {
-  Timer? _timer;
-  int _index = 0;
+/// Maskot Ocin dengan animasi masuk lembut dan pendar hangat.
+class _MascotStage extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _MascotStage({required this.onTap});
+
+  @override
+  State<_MascotStage> createState() => _MascotStageState();
+}
+
+class _MascotStageState extends State<_MascotStage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  Timer? _breathTimer;
+  bool _breath = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(minutes: 5), (_) {
+    // Napas pelan supaya Ocin terasa hidup tanpa bergerak terbang.
+    _breathTimer = Timer.periodic(const Duration(milliseconds: 2200), (_) {
       if (!mounted) return;
-      setState(() => _index = (_index + 1) % skyEvents.length);
+      setState(() => _breath = !_breath);
+    });
+    // Animasi masuk sekali saja (bukan berulang) agar tampilan tenang
+    // dan tetap nyaman diuji.
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _breathTimer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = Curves.easeOutCubic.transform(_controller.value);
+          return Opacity(
+            opacity: t.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset.zero,
+              child: Transform.scale(
+                scale: 0.9 + 0.1 * t,
+                child: AnimatedScale(
+                  scale: _breath ? 1.02 : 1.0,
+                  duration: const Duration(milliseconds: 2000),
+                  curve: Curves.easeInOut,
+                  child: SizedBox(
+                    width: 340,
+                    height: 360,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 330,
+                          height: 330,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                OcinColors.amber.withValues(alpha: 0.22),
+                                OcinColors.amber.withValues(alpha: 0.05),
+                                Colors.transparent,
+                              ],
+                              stops: const [0.0, 0.55, 1.0],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 16,
+                          child: Container(
+                            width: 180,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              gradient: RadialGradient(
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.38),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 320, child: _BlinkingMascot()),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Elemen ambient: kunang-kunang lembut dan pendar lampu hangat.
+/// Digerakkan timer (bukan animasi berulang terus-menerus) supaya
+/// tampilan tetap tenang dan mudah diuji.
+class _LivingWorld extends StatefulWidget {
+  const _LivingWorld();
+
+  @override
+  State<_LivingWorld> createState() => _LivingWorldState();
+}
+
+class _Firefly {
+  final double dx;
+  final double dy;
+  final double size;
+  final Color color;
+  final int offset;
+
+  const _Firefly(this.dx, this.dy, this.size, this.color, this.offset);
+}
+
+class _LivingWorldState extends State<_LivingWorld> {
+  static const _tick = Duration(milliseconds: 2400);
+
+  static const _flies = [
+    _Firefly(0.10, 0.20, 5, OcinColors.amber, 0),
+    _Firefly(0.85, 0.14, 4, OcinColors.mint, 1),
+    _Firefly(0.18, 0.62, 4, OcinColors.peach, 2),
+    _Firefly(0.90, 0.55, 6, OcinColors.amber, 0),
+    _Firefly(0.75, 0.78, 4, OcinColors.lilac, 1),
+    _Firefly(0.08, 0.84, 5, OcinColors.mint, 2),
+    _Firefly(0.55, 0.10, 3, OcinColors.lilac, 1),
+    _Firefly(0.40, 0.88, 4, OcinColors.peach, 0),
+  ];
+
+  Timer? _timer;
+  int _phase = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_tick, (_) {
+      if (!mounted) return;
+      setState(() => _phase++);
     });
   }
 
@@ -662,84 +338,180 @@ class _SkyPhenomenonCardState extends State<_SkyPhenomenonCard> {
 
   @override
   Widget build(BuildContext context) {
-    final event = skyEvents[_index];
-    return Container(
-      decoration: BoxDecoration(
-        color: OcinColors.surface.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: OcinColors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 8,
-                child: Image.asset(event.imageAsset, fit: BoxFit.cover),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final h = constraints.maxHeight;
+        return Stack(
+          children: [
+            Positioned(
+              top: -60,
+              left: -40,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 1800),
+                opacity: _phase.isEven ? 0.55 : 0.3,
+                child: Container(
+                  width: 220,
+                  height: 220,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
                       colors: [
+                        OcinColors.amber.withValues(alpha: 0.16),
                         Colors.transparent,
-                        OcinColors.navy.withValues(alpha: 0.75),
                       ],
                     ),
                   ),
                 ),
               ),
-              Positioned(
-                left: 14,
-                bottom: 12,
-                right: 14,
-                child: Text(
-                  '${event.emoji}  ${event.title}',
-                  style: const TextStyle(
-                    fontFamily: 'Fredoka',
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  event.when,
-                  style: const TextStyle(
-                    color: OcinColors.lilac,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  child: Text(
-                    event.body,
-                    key: ValueKey(event.title),
-                    style: const TextStyle(
-                      color: OcinColors.ink,
-                      fontSize: 12.5,
-                      height: 1.45,
+            ),
+            Positioned(
+              top: -50,
+              right: -50,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 1800),
+                opacity: _phase.isOdd ? 0.5 : 0.25,
+                child: Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        OcinColors.mint.withValues(alpha: 0.12),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
+            for (final fly in _flies)
+              Positioned(
+                left: fly.dx * w,
+                top: fly.dy * h,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 1600),
+                  opacity: (_phase + fly.offset) % 3 == 0 ? 0.9 : 0.2,
+                  child: Container(
+                    width: fly.size,
+                    height: fly.size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: fly.color,
+                      boxShadow: [
+                        BoxShadow(
+                          color: fly.color.withValues(alpha: 0.7),
+                          blurRadius: 8,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Maskot yang berkedip: kelopak mata digambar di atas gambar statis.
+class _BlinkingMascot extends StatefulWidget {
+  const _BlinkingMascot();
+
+  @override
+  State<_BlinkingMascot> createState() => _BlinkingMascotState();
+}
+
+class _BlinkingMascotState extends State<_BlinkingMascot> {
+  static const _interval = Duration(seconds: 4);
+  static const _blinkDuration = Duration(milliseconds: 150);
+
+  Timer? _timer;
+  Timer? _closeTimer;
+  bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_interval, (_) {
+      if (!mounted) return;
+      setState(() => _closed = true);
+      _closeTimer?.cancel();
+      _closeTimer = Timer(_blinkDuration, () {
+        if (!mounted) return;
+        setState(() => _closed = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _closeTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1243 / 1266,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/ocin_mascot.png',
+            key: const Key('home-mascot'),
+            fit: BoxFit.fill,
           ),
+          if (_closed)
+            const IgnorePointer(child: CustomPaint(painter: _BlinkPainter())),
         ],
       ),
     );
   }
+}
+
+/// Menggambar kelopak mata di posisi mata Ocin (koordinat ternormalisasi).
+class _BlinkPainter extends CustomPainter {
+  const _BlinkPainter();
+
+  // Posisi mata hasil analisis gambar maskot (relatif 0..1).
+  static const _eyes = [Offset(0.399, 0.342), Offset(0.611, 0.342)];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fur = Paint()..color = const Color(0xFFD5C6C2);
+    final lid = Paint()
+      ..color = const Color(0xFF3C2A2E)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.007
+      ..strokeCap = StrokeCap.round;
+
+    for (final eye in _eyes) {
+      final center = Offset(eye.dx * size.width, eye.dy * size.height);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: center,
+          width: size.width * 0.080,
+          height: size.height * 0.086,
+        ),
+        fur,
+      );
+      final path = Path()
+        ..moveTo(center.dx - size.width * 0.028, center.dy)
+        ..quadraticBezierTo(
+          center.dx,
+          center.dy + size.height * 0.018,
+          center.dx + size.width * 0.028,
+          center.dy,
+        );
+      canvas.drawPath(path, lid);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

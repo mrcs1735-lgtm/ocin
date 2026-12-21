@@ -23,7 +23,6 @@ class LessonDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -223,7 +222,7 @@ class _SectionBlock extends StatelessWidget {
                   const Icon(
                     Icons.lightbulb_outline,
                     size: 17,
-                    color: Color(0xFF2A9D8F),
+                    color: OcinColors.amber,
                   ),
                   const SizedBox(width: 8),
                   Expanded(

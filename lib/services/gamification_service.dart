@@ -198,3 +198,20 @@ class GamificationService {
     return ((xp - current.xpRequired) / span).clamp(0.0, 1.0).toDouble();
   }
 }
+
+/// Divisi nama level akun yang tampil di beranda & sidebar.
+enum SpaceDivision { astrion, cosmera, astrovex }
+
+extension SpaceDivisionLabel on SpaceDivision {
+  String get label => switch (this) {
+    SpaceDivision.astrion => 'Astrion',
+    SpaceDivision.cosmera => 'Cosmera',
+    SpaceDivision.astrovex => 'Astrovex',
+  };
+}
+
+SpaceDivision divisionForLevel(int level) {
+  if (level <= 2) return SpaceDivision.astrion;
+  if (level <= 5) return SpaceDivision.cosmera;
+  return SpaceDivision.astrovex;
+}

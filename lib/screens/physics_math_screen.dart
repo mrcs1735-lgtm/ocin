@@ -19,7 +19,6 @@ class PhysicsMathScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
       body: CustomScrollView(
         slivers: [
           const SliverAppBar(
@@ -35,7 +34,7 @@ class PhysicsMathScreen extends StatelessWidget {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [OcinColors.navy, Color(0xFF3A3A8C)],
+                        colors: [OcinColors.surface, OcinColors.peach],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -165,7 +164,6 @@ class _FormulaCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         leading: CircleAvatar(
-          backgroundColor: Colors.transparent,
           child: Text(formula.icon, style: const TextStyle(fontSize: 20)),
         ),
         title: Row(

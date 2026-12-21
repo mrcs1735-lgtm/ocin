@@ -10,11 +10,13 @@ import '../services/gamification_service.dart';
 import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/ocin_sidebar.dart';
 import '../widgets/name_dialog.dart';
 
 class ProfileScreen extends StatelessWidget {
   final PreferencesService prefs;
   final AccountService accounts;
+  final VoidCallback onOpenMenu;
   final VoidCallback onPremium;
   final VoidCallback onReset;
   final VoidCallback onNameChanged;
@@ -25,6 +27,7 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.prefs,
     required this.accounts,
+    required this.onOpenMenu,
     required this.onPremium,
     required this.onReset,
     required this.onNameChanged,
@@ -135,6 +138,14 @@ class ProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SidebarMenuButton(
+                key: const Key('open-sidebar-account'),
+                onTap: onOpenMenu,
+              ),
+            ),
+            const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -209,7 +220,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              isPremium ? '✨ Premium member' : 'Akun gratis',
+                              isPremium ? 'Premium member' : 'Akun gratis',
                               style: const TextStyle(
                                 color: OcinColors.lilac,
                                 fontSize: 12.5,

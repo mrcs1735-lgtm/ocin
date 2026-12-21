@@ -1,40 +1,68 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class OcinColors {
-  // Palet kosmik terinspirasi referensi "Above & Below".
-  static const navy = Color(0xFF07051C);
-  static const navySoft = Color(0xFF140A65);
-  static const indigo = Color(0xFF7C6CF0);
-  static const lilac = Color(0xFFB9A5FF);
-  static const cream = Color(0xFF0B0826);
-  static const surface = Color(0xFF191544);
-  static const peach = Color(0xFFFF8FA8);
-  static const mint = Color(0xFF4CC9F0);
-  static const amber = Color(0xFFFFD166);
+  // Palet "Warm Aether" cozy: langit malam hangat, emas & terakota lembut.
+  static const navy = Color(0xFF0F141C);
+  static const navySoft = Color(0xFF1B2330);
+  static const indigo = Color(0xFFE5A93C);
+  static const lilac = Color(0xFFF2C879);
+  static const cream = Color(0xFF131923);
+  static const surface = Color(0xFF1E2634);
+  static const surfaceWarm = Color(0xFF242B38);
+  static const peach = Color(0xFFD97757);
+  static const mint = Color(0xFF9DB4D8);
+  static const amber = Color(0xFFE5A93C);
   static const brown = Color(0xFFC08A5E);
 
   // Teks & garis.
-  static const ink = Color(0xFFFFFFFF);
-  static const muted = Color(0xFFB9B2E8);
-  static const line = Color(0xFF33306B);
+  static const ink = Color(0xFFF5F3EF);
+  static const muted = Color(0xFFA0AEC0);
+  static const line = Color(0xFF2D3748);
 }
 
 class OcinTheme {
   static ThemeData get light {
+    const scheme = ColorScheme.dark(
+      primary: OcinColors.amber,
+      onPrimary: Color(0xFF2A1D05),
+      primaryContainer: Color(0xFF4E3520),
+      onPrimaryContainer: Color(0xFFF6E3CD),
+      secondary: OcinColors.peach,
+      onSecondary: Color(0xFF2A0F08),
+      secondaryContainer: Color(0xFF4A2A1C),
+      onSecondaryContainer: Color(0xFFF7D9C8),
+      tertiary: OcinColors.mint,
+      onTertiary: Color(0xFF16233A),
+      tertiaryContainer: Color(0xFF2B3A52),
+      onTertiaryContainer: Color(0xFFD9E5F8),
+      error: Color(0xFFF2B8B5),
+      onError: Color(0xFF3A0B0A),
+      errorContainer: Color(0xFF5C1A18),
+      onErrorContainer: Color(0xFFFFDAD6),
+      surface: OcinColors.cream,
+      onSurface: OcinColors.ink,
+      surfaceDim: OcinColors.navy,
+      surfaceBright: Color(0xFF2A2432),
+      surfaceContainerLowest: Color(0xFF0D1117),
+      surfaceContainerLow: Color(0xFF1A2028),
+      surfaceContainer: OcinColors.surface,
+      surfaceContainerHigh: Color(0xFF262F3D),
+      surfaceContainerHighest: Color(0xFF2F3846),
+      onSurfaceVariant: OcinColors.muted,
+      outline: Color(0xFF7D7064),
+      outlineVariant: OcinColors.line,
+      shadow: Colors.black,
+      scrim: Colors.black,
+      inverseSurface: OcinColors.ink,
+      onInverseSurface: OcinColors.cream,
+      inversePrimary: Color(0xFF6B4A10),
+      surfaceTint: OcinColors.amber,
+    );
+
     final base = ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: OcinColors.indigo,
-        primary: OcinColors.indigo,
-        onPrimary: Colors.white,
-        secondary: OcinColors.peach,
-        tertiary: OcinColors.mint,
-        surface: OcinColors.cream,
-        onSurface: OcinColors.ink,
-        onSurfaceVariant: OcinColors.muted,
-        outline: OcinColors.line,
-      ),
-      scaffoldBackgroundColor: Colors.transparent,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: OcinColors.cream,
     );
 
     return base.copyWith(
@@ -55,47 +83,146 @@ class OcinTheme {
       cardTheme: CardThemeData(
         color: OcinColors.surface,
         elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(22)),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: OcinColors.line),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: OcinColors.indigo,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          backgroundColor: OcinColors.amber,
+          foregroundColor: const Color(0xFF2A1D05),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
+          elevation: 0,
+          shadowColor: OcinColors.amber.withValues(alpha: 0.5),
           textStyle: const TextStyle(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
-            fontVariations: [FontVariation('wght', 700)],
+            fontFamily: 'Fredoka',
+            fontWeight: FontWeight.w600,
+            fontVariations: [FontVariation('wght', 600)],
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: OcinColors.lilac,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: OcinColors.ink,
+          side: const BorderSide(color: OcinColors.line, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
+        backgroundColor: OcinColors.surfaceWarm,
+        selectedColor: OcinColors.amber.withValues(alpha: 0.22),
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        labelStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: OcinColors.ink,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: OcinColors.surface,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: OcinColors.lilac.withValues(alpha: 0.22),
+        indicatorColor: OcinColors.amber.withValues(alpha: 0.16),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? OcinColors.lilac
+                ? OcinColors.amber
                 : OcinColors.muted,
           ),
         ),
-        labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
             fontFamily: 'Nunito',
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            fontVariations: [FontVariation('wght', 700)],
+            fontVariations: const [FontVariation('wght', 700)],
+            color: states.contains(WidgetState.selected)
+                ? OcinColors.amber
+                : OcinColors.muted,
           ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: OcinColors.surfaceWarm,
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          color: OcinColors.ink,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: OcinColors.line),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: OcinColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+          side: const BorderSide(color: OcinColors.line),
+        ),
+        titleTextStyle: const TextStyle(
+          fontFamily: 'Fredoka',
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: OcinColors.ink,
+        ),
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          fontSize: 14,
+          height: 1.5,
+          color: OcinColors.muted,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: OcinColors.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: OcinColors.surface,
+      ),
+      dividerTheme: const DividerThemeData(color: OcinColors.line, space: 1),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: OcinColors.amber,
+        linearTrackColor: OcinColors.line,
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        activeTrackColor: OcinColors.amber,
+        thumbColor: OcinColors.amber,
+        inactiveTrackColor: OcinColors.line,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: OcinColors.surfaceWarm,
+        hintStyle: const TextStyle(color: OcinColors.muted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: OcinColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: OcinColors.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: OcinColors.amber, width: 1.8),
         ),
       ),
       // Nunito untuk isi (bulat & enak dibaca), Fredoka untuk judul (lucu).

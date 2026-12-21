@@ -1,4 +1,3 @@
-import 'package:app_melfa/data/fun_facts.dart';
 import 'package:app_melfa/data/lessons.dart';
 import 'package:app_melfa/data/quizzes.dart';
 import 'package:app_melfa/models/lesson.dart';
@@ -16,6 +15,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  Future<void> openSidebar(
+    WidgetTester tester, {
+    String key = 'open-sidebar',
+  }) async {
+    final finder = find.byKey(Key(key));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openTab(
+    WidgetTester tester,
+    String label, {
+    String menuKey = 'open-sidebar',
+  }) async {
+    await openSidebar(tester, key: menuKey);
+    await tester.tap(find.byKey(Key('sidebar-$label')));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('Ocin menampilkan beranda dan bisa berpindah tab', (
     WidgetTester tester,
   ) async {
@@ -25,25 +45,23 @@ void main() {
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
 
-    expect(find.text('teman'), findsOneWidget);
-    expect(find.textContaining('Lv 1.'), findsOneWidget);
-    expect(find.text('Hai! Ocin punya fakta seru ✨'), findsOneWidget);
-    expect(find.text('Progress belajarmu 📈'), findsOneWidget);
+    expect(find.byKey(const Key('home-mascot')), findsOneWidget);
+    expect(find.textContaining('Hai! Aku Ocin'), findsOneWidget);
+
+    await openSidebar(tester);
     expect(find.text('Achievments'), findsOneWidget);
     expect(find.text('Daily Quest'), findsOneWidget);
-
-    await tester.tap(find.text('Learn'));
+    await tester.tap(find.byKey(const Key('sidebar-Learn')));
     await tester.pumpAndSettle();
     expect(find.text('Astrion'), findsOneWidget);
     expect(find.text('Cosmera'), findsOneWidget);
     expect(find.text('Astrovex'), findsOneWidget);
 
-    await tester.tap(find.text('Eksplore'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Eksplore', menuKey: 'open-sidebar-learn');
     expect(find.text('Eksplore 🚀'), findsOneWidget);
   });
 
-  testWidgets('Sapaan beranda mengikuti nama yang disimpan', (
+  testWidgets('Nama yang disimpan tampil di sidebar', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -53,11 +71,12 @@ void main() {
 
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
+    await openSidebar(tester);
 
     expect(find.text('Melfa'), findsOneWidget);
   });
 
-  testWidgets('Fakta Ocin hanya menampilkan satu fakta dan berganti otomatis', (
+  testWidgets('Bubble Ocin muncul saat masuk lalu menghilang', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -66,14 +85,12 @@ void main() {
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining(funFacts[0].body), findsOneWidget);
-    expect(find.textContaining(funFacts[1].body), findsNothing);
+    expect(find.textContaining('Hai! Aku Ocin'), findsOneWidget);
 
-    await tester.pump(const Duration(minutes: 2));
+    await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining(funFacts[1].body), findsOneWidget);
-    expect(find.textContaining(funFacts[0].body), findsNothing);
+    expect(find.textContaining('Hai! Aku Ocin'), findsNothing);
   });
 
   testWidgets('Pengaturan bisa dibuka dan ukuran teks tersimpan', (
@@ -85,8 +102,7 @@ void main() {
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Account'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Account');
 
     await tester.ensureVisible(find.text('Pengaturan'));
     await tester.pumpAndSettle();
@@ -150,8 +166,7 @@ void main() {
     await tester.pumpWidget(OcinApp(prefs: prefs, accounts: accounts));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Account'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Account');
     await tester.ensureVisible(find.text('Buat akun'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Buat akun'));
@@ -175,9 +190,8 @@ void main() {
     expect(accounts.account?.name, 'Melfa');
     expect(prefs.savedUserName, 'Melfa');
 
-    await tester.tap(find.text('Home'));
-    await tester.pumpAndSettle();
-    expect(find.text('Melfa'), findsWidgets);
+    await openTab(tester, 'Beranda', menuKey: 'open-sidebar-account');
+    expect(find.byKey(const Key('home-mascot')), findsOneWidget);
   });
 
   test('Kuis menyimpan skor terbaik, XP, streak, dan ikut direset', () async {
@@ -273,8 +287,7 @@ void main() {
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Learn'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Learn');
     await tester.tap(find.text('Astrion'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(lessons.first.title));
@@ -341,8 +354,7 @@ void main() {
 
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Account'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Account');
 
     expect(find.text('LEVEL 2 · Pengintai Langit'), findsOneWidget);
     expect(find.text('Badge pencapaian'), findsOneWidget);
@@ -379,8 +391,7 @@ void main() {
 
     await tester.pumpWidget(OcinApp(prefs: prefs));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Learn'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Learn');
 
     expect(find.text('Astrion'), findsOneWidget);
     expect(find.text('Cosmera'), findsOneWidget);

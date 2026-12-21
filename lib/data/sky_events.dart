@@ -21,13 +21,13 @@ class SkyEvent {
 /// Fenomena langit yang bisa dipantau tanpa peralatan khusus.
 const List<SkyEvent> skyEvents = [
   SkyEvent(
-    emoji: '🌠',
+    emoji: '☄️',
     title: 'Hujan Meteor Geminid',
     when: '13–14 Desember tiap tahun',
     body:
         'Hingga ~100 meteor per jam bisa terlihat di langit gelap. '
         'Debunya berasal dari asteroid 3200 Phaethon.',
-    imageAsset: 'assets/images/sky_geminid.png',
+    imageAsset: 'assets/images/sky_geminid.jpg',
     source: LessonSource(
       label: 'NASA — Meteor Showers',
       url: 'https://science.nasa.gov/meteor-showers/',
@@ -40,7 +40,7 @@ const List<SkyEvent> skyEvents = [
     body:
         'Bulan purnama yang dekat dengan Bumi tampak ~14% lebih besar '
         'dan ~30% lebih terang daripada biasanya.',
-    imageAsset: 'assets/images/sky_supermoon.png',
+    imageAsset: 'assets/images/sky_supermoon.jpg',
     source: LessonSource(
       label: 'NASA — Moon',
       url: 'https://science.nasa.gov/moon/',
@@ -53,7 +53,7 @@ const List<SkyEvent> skyEvents = [
     body:
         'Partikel Matahari menabrak oksigen dan nitrogen di atmosfer, '
         'menghasilkan tirai cahaya hijau, merah, atau ungu.',
-    imageAsset: 'assets/images/sky_aurora.png',
+    imageAsset: 'assets/images/sky_aurora.jpg',
     source: LessonSource(
       label: 'NASA — Sun',
       url: 'https://science.nasa.gov/sun/',
@@ -66,7 +66,7 @@ const List<SkyEvent> skyEvents = [
     body:
         'Bumi menghalangi cahaya Matahari ke Bulan. Atmosfer Bumi '
         'membiasakan cahaya merah, sehingga Bulan tampak tembaga.',
-    imageAsset: 'assets/images/sky_eclipse.png',
+    imageAsset: 'assets/images/sky_eclipse.jpg',
     source: LessonSource(
       label: 'NASA — Eclipses',
       url: 'https://science.nasa.gov/eclipses/',

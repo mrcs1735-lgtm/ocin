@@ -118,11 +118,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text('Kuis: ${widget.lesson.title}'),
-        backgroundColor: Colors.transparent,
-      ),
+      appBar: AppBar(title: Text('Kuis: ${widget.lesson.title}')),
       body: SafeArea(
         child: _finished ? _buildResult(context) : _buildQuestion(context),
       ),

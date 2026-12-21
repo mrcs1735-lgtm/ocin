@@ -4,15 +4,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/sky_events.dart';
 import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
+import '../widgets/ocin_sidebar.dart';
 import 'physics_math_screen.dart';
 
 class ExploreScreen extends StatelessWidget {
   final PreferencesService prefs;
+  final VoidCallback onOpenMenu;
   final VoidCallback onPremium;
 
   const ExploreScreen({
     super.key,
     required this.prefs,
+    required this.onOpenMenu,
     required this.onPremium,
   });
 
@@ -26,13 +29,23 @@ class ExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
-            Text(
-              'Eksplore 🚀',
-              style: Theme.of(context).textTheme.displaySmall,
+            Row(
+              children: [
+                SidebarMenuButton(
+                  key: const Key('open-sidebar-explore'),
+                  onTap: onOpenMenu,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Eksplore 🚀',
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             Text(

@@ -19,6 +19,7 @@ import 'services/account_service.dart';
 import 'services/gamification_service.dart';
 import 'services/preferences_service.dart';
 import 'theme/ocin_theme.dart';
+import 'widgets/ocin_sidebar.dart';
 
 /// Sementara aktif agar semua fitur premium bisa dicek setelah instalasi.
 /// Ubah ke `false` untuk kembali ke alur gratis/premium normal.
@@ -49,6 +50,7 @@ class _OcinAppState extends State<OcinApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final GlobalKey<ScaffoldMessengerState> _messengerKey =
       GlobalKey<ScaffoldMessengerState>();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _tab = 0;
   String? _chatSeed;
   int _chatSeedVersion = 0;
@@ -76,6 +78,8 @@ class _OcinAppState extends State<OcinApp> {
     if (!mounted) return;
     setState(() {});
   }
+
+  void _openSidebar() => _scaffoldKey.currentState?.openDrawer();
 
   void _openSettings() {
     _navigatorKey.currentState?.push(
@@ -353,69 +357,69 @@ class _OcinAppState extends State<OcinApp> {
                 (systemScale * widget.prefs.textScale).clamp(0.8, 2.0),
               ),
             ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset('assets/images/galaxy_bg.png', fit: BoxFit.cover),
-                child ?? const SizedBox.shrink(),
-              ],
-            ),
+            child: child ?? const SizedBox.shrink(),
           );
         },
         home: Scaffold(
-          body: IndexedStack(
-            index: _tab,
-            children: [
-              HomeScreen(
-                prefs: widget.prefs,
-                onOpenLesson: _openLesson,
-                onOpenChat: _openChat,
-                onOpenNotifications: _openNotifications,
-                onOpenAchievements: _openAchievements,
-                onOpenShop: _openShop,
-                onOpenDailyQuest: _openDailyQuest,
-                onOpenProfile: () => setState(() => _tab = 3),
-              ),
-              LessonsScreen(
-                prefs: widget.prefs,
-                onOpenLesson: _openLesson,
-                onPremium: _showPremium,
-              ),
-              ExploreScreen(prefs: widget.prefs, onPremium: _showPremium),
-              ProfileScreen(
-                prefs: widget.prefs,
-                accounts: widget.accounts,
-                onPremium: _showPremium,
-                onReset: _resetDemo,
-                onNameChanged: () => setState(() {}),
-                onAccountChanged: _onAccountChanged,
-                onOpenSettings: _openSettings,
-              ),
-            ],
+          key: _scaffoldKey,
+          drawer: OcinSidebar(
+            prefs: widget.prefs,
+            accounts: widget.accounts,
+            currentTab: _tab,
+            onSelectTab: (index) => setState(() => _tab = index),
+            onChat: _openChat,
+            onAchievements: _openAchievements,
+            onShop: _openShop,
+            onDailyQuest: _openDailyQuest,
+            onNotifications: _openNotifications,
+            onSettings: _openSettings,
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _tab,
-            onDestinationSelected: (index) => setState(() => _tab = index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset('assets/images/cozy_cabin_bg.png', fit: BoxFit.cover),
+              // Selubung hangat supaya latar galaksi menyatu dengan nuansa cozy.
+              const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x33131923), Color(0x99131923)],
+                    ),
+                  ),
+                ),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book_rounded),
-                label: 'Learn',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.rocket_launch_outlined),
-                selectedIcon: Icon(Icons.rocket_launch_rounded),
-                label: 'Eksplore',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Account',
+              IndexedStack(
+                index: _tab,
+                children: [
+                  HomeScreen(
+                    prefs: widget.prefs,
+                    onOpenMenu: _openSidebar,
+                    onOpenChat: _openChat,
+                  ),
+                  LessonsScreen(
+                    prefs: widget.prefs,
+                    onOpenMenu: _openSidebar,
+                    onOpenLesson: _openLesson,
+                    onPremium: _showPremium,
+                  ),
+                  ExploreScreen(
+                    prefs: widget.prefs,
+                    onOpenMenu: _openSidebar,
+                    onPremium: _showPremium,
+                  ),
+                  ProfileScreen(
+                    prefs: widget.prefs,
+                    accounts: widget.accounts,
+                    onOpenMenu: _openSidebar,
+                    onPremium: _showPremium,
+                    onReset: _resetDemo,
+                    onNameChanged: () => setState(() {}),
+                    onAccountChanged: _onAccountChanged,
+                    onOpenSettings: _openSettings,
+                  ),
+                ],
               ),
             ],
           ),

@@ -173,7 +173,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             child: Text(
               widget.prefs.isPremium
-                  ? '✨ Premium aktif — chat tanpa batas'
+                  ? 'Premium aktif — chat tanpa batas'
                   : 'Sisa $remaining chat gratis hari ini',
               style: const TextStyle(
                 fontSize: 12,

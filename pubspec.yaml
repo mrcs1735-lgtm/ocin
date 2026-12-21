@@ -62,10 +62,11 @@ flutter:
   assets:
     - assets/images/ocin_mascot.png
     - assets/images/galaxy_bg.png
-    - assets/images/sky_geminid.png
-    - assets/images/sky_supermoon.png
-    - assets/images/sky_aurora.png
-    - assets/images/sky_eclipse.png
+    - assets/images/cozy_cabin_bg.png
+    - assets/images/sky_geminid.jpg
+    - assets/images/sky_supermoon.jpg
+    - assets/images/sky_aurora.jpg
+    - assets/images/sky_eclipse.jpg
 
   fonts:
     - family: Nunito

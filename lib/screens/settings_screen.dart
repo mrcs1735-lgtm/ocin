@@ -220,7 +220,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final percent = (_scale * 100).round();
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),

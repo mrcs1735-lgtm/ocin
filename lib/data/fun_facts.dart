@@ -39,7 +39,7 @@ const List<FunFact> funFacts = [
     ),
   ),
   FunFact(
-    emoji: '💫',
+    emoji: '🌌',
     title: 'Bintang bisa jadi penggaris kosmik',
     body:
         'Bintang Cepheid meredup dan menyala secara teratur. Periodenya '
