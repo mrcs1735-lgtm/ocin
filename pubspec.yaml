@@ -67,6 +67,9 @@ flutter:
     - assets/images/sky_supermoon.jpg
     - assets/images/sky_aurora.jpg
     - assets/images/sky_eclipse.jpg
+    - assets/images/bg_learn.jpg
+    - assets/images/bg_explore.jpg
+    - assets/images/bg_account.jpg
 
   fonts:
     - family: Nunito

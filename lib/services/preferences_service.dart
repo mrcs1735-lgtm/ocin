@@ -20,6 +20,7 @@ class PreferencesService extends ChangeNotifier {
   static const quizStreakKey = 'ocin_quiz_streak';
   static const quizLastPlayedKey = 'ocin_quiz_last_played';
   static const quizPerfectKey = 'ocin_quiz_perfect_lessons';
+  static const starBalanceKey = 'ocin_star_balance';
   static const freeDailyChatLimit = 20;
 
   final SharedPreferences _prefs;
@@ -168,6 +169,26 @@ class PreferencesService extends ChangeNotifier {
 
   int get quizXp => _prefs.getInt(quizXpKey) ?? 0;
 
+  // Saldo bintang yang bisa ditukar di Shop.
+  int get starBalance {
+    final value = _prefs.getInt(starBalanceKey) ?? 0;
+    return value < 0 ? 0 : value;
+  }
+
+  Future<void> addStars(int amount) async {
+    if (amount <= 0) return;
+    await _prefs.setInt(starBalanceKey, starBalance + amount);
+    notifyListeners();
+  }
+
+  Future<bool> spendStars(int amount) async {
+    if (amount <= 0) return true;
+    if (starBalance < amount) return false;
+    await _prefs.setInt(starBalanceKey, starBalance - amount);
+    notifyListeners();
+    return true;
+  }
+
   int get quizStreak => _prefs.getInt(quizStreakKey) ?? 0;
 
   List<String> get perfectQuizIds =>
@@ -236,6 +257,7 @@ class PreferencesService extends ChangeNotifier {
     await _prefs.remove(quizStreakKey);
     await _prefs.remove(quizLastPlayedKey);
     await _prefs.remove(quizPerfectKey);
+    await _prefs.remove(starBalanceKey);
     notifyListeners();
   }
 }

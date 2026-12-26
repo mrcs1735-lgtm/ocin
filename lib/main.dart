@@ -17,8 +17,11 @@ import 'screens/settings_screen.dart';
 import 'screens/simple_info_screen.dart';
 import 'services/account_service.dart';
 import 'services/gamification_service.dart';
+import 'services/motion_service.dart';
 import 'services/preferences_service.dart';
 import 'theme/ocin_theme.dart';
+import 'widgets/cute_bottom_nav.dart';
+import 'widgets/observatory.dart';
 import 'widgets/ocin_sidebar.dart';
 
 /// Sementara aktif agar semua fitur premium bisa dicek setelah instalasi.
@@ -118,9 +121,14 @@ class _OcinAppState extends State<OcinApp> {
       MaterialPageRoute(
         builder: (_) => const SimpleInfoScreen(
           title: 'Notifikasi',
-          emoji: '🔔',
+          icon: Icons.notifications_none_rounded,
+          mood: SkyMood.night,
+          kicker: 'JENDELA 04 · KABAR LANGIT',
           subtitle: 'Belum ada notifikasi baru',
           message: 'Nanti notifikasi misi, pengingat belajar, dan kabar astronomi akan muncul di sini.',
+          ocinMessage: 'Belum ada kabar baru. Aku akan langsung memberi tahu kalau ada fenomena langit seru!',
+          backgroundAsset: 'assets/images/cozy_cabin_bg.png',
+          showPortal: false,
         ),
       ),
     );
@@ -139,9 +147,12 @@ class _OcinAppState extends State<OcinApp> {
       MaterialPageRoute(
         builder: (_) => const SimpleInfoScreen(
           title: 'Shop',
-          emoji: '🛍️',
+          icon: Icons.storefront_rounded,
+          mood: SkyMood.warm,
+          kicker: 'DEK BELANJA · SEGERA HADIR',
           subtitle: 'Segera hadir',
           message: 'Di sini nanti kamu bisa menukar bintang untuk item lucu dan membuka kunci spesial.',
+          ocinMessage: 'Koleksi bintangmu akan ditukar dengan item lucu di dek ini. Tunggu ya!',
         ),
       ),
     );
@@ -152,9 +163,12 @@ class _OcinAppState extends State<OcinApp> {
       MaterialPageRoute(
         builder: (_) => const SimpleInfoScreen(
           title: 'Daily Quest',
-          emoji: '📅',
+          icon: Icons.task_alt_rounded,
+          mood: SkyMood.dawn,
+          kicker: 'PAPAN MISI · SEGERA HADIR',
           subtitle: 'Misi harian segera hadir',
           message: 'Selesaikan misi harian untuk dapat XP dan bintang tambahan. Fitur ini sedang disiapkan.',
+          ocinMessage: 'Papan misi harian sedang aku tulis. Nanti ada tantangan kecil tiap hari untukmu!',
         ),
       ),
     );
@@ -253,14 +267,47 @@ class _OcinAppState extends State<OcinApp> {
               ),
             ),
             const SizedBox(height: 18),
-            const Center(child: Text('💎', style: TextStyle(fontSize: 42))),
-            const SizedBox(height: 8),
+            Center(
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: OcinColors.amber.withValues(alpha: 0.14),
+                  border: Border.all(
+                    color: OcinColors.amber.withValues(alpha: 0.5),
+                    width: 1.4,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: OcinColors.amber.withValues(alpha: 0.25),
+                      blurRadius: 20,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.diamond_outlined,
+                  color: OcinColors.amber,
+                  size: 32,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Center(
+              child: HudLabel(
+                'OCIN PREMIUM · MODE DEMO',
+                color: OcinColors.amber,
+                fontSize: 9.5,
+              ),
+            ),
+            const SizedBox(height: 6),
             const Text(
               'Ocin Premium',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
+                fontFamily: 'Fredoka',
+                fontSize: 23,
+                fontWeight: FontWeight.w600,
                 color: OcinColors.ink,
               ),
             ),
@@ -288,7 +335,10 @@ class _OcinAppState extends State<OcinApp> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: OcinColors.cream,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: OcinColors.amber.withValues(alpha: 0.24),
+                ),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -337,6 +387,53 @@ class _OcinAppState extends State<OcinApp> {
     _showSnack('Data demo sudah direset.');
   }
 
+  String get _tabBackground => switch (_tab) {
+    1 => 'assets/images/bg_learn.jpg',
+    2 => 'assets/images/bg_explore.jpg',
+    3 => 'assets/images/bg_account.jpg',
+    _ => 'assets/images/cozy_cabin_bg.png',
+  };
+
+  List<Color> get _tabScrim => switch (_tab) {
+    1 => const [Color(0xA6101A2B), Color(0x8C101A2B), Color(0xB80B1320)],
+    2 => const [Color(0x80050C15), Color(0x94081420), Color(0xC2081320)],
+    3 => const [Color(0xA6100C0A), Color(0x9418110D), Color(0xC20C0907)],
+    _ => const [Color(0x33131923), Color(0x66131923), Color(0x99131923)],
+  };
+
+  Widget _buildCurrentTab() {
+    return switch (_tab) {
+      1 => LessonsScreen(
+        prefs: widget.prefs,
+        onOpenMenu: _openSidebar,
+        onOpenLesson: _openLesson,
+        onPremium: _showPremium,
+      ),
+      2 => ExploreScreen(
+        prefs: widget.prefs,
+        onOpenMenu: _openSidebar,
+        onPremium: _showPremium,
+      ),
+      3 => ProfileScreen(
+        prefs: widget.prefs,
+        accounts: widget.accounts,
+        onOpenMenu: _openSidebar,
+        onPremium: _showPremium,
+        onReset: _resetDemo,
+        onNameChanged: () => setState(() {}),
+        onAccountChanged: _onAccountChanged,
+        onOpenSettings: _openSettings,
+      ),
+      _ => HomeScreen(
+        prefs: widget.prefs,
+        onOpenMenu: _openSidebar,
+        onOpenChat: _openChat,
+        onOpenNotifications: _openNotifications,
+        onOpenShop: _openShop,
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -362,11 +459,11 @@ class _OcinAppState extends State<OcinApp> {
         },
         home: Scaffold(
           key: _scaffoldKey,
+          // Izinkan geser ke kanan dari mana saja di layar untuk membuka sidebar.
+          drawerEdgeDragWidth: double.infinity,
           drawer: OcinSidebar(
             prefs: widget.prefs,
             accounts: widget.accounts,
-            currentTab: _tab,
-            onSelectTab: (index) => setState(() => _tab = index),
             onChat: _openChat,
             onAchievements: _openAchievements,
             onShop: _openShop,
@@ -377,49 +474,88 @@ class _OcinAppState extends State<OcinApp> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset('assets/images/cozy_cabin_bg.png', fit: BoxFit.cover),
-              // Selubung hangat supaya latar galaksi menyatu dengan nuansa cozy.
-              const IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x33131923), Color(0x99131923)],
+              // Latar realistis sesuai suasana tiap ruang.
+              IgnorePointer(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 520),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previousChildren, ?currentChild],
+                  ),
+                  // Latar ikut bergeser halus mengikuti kemiringan perangkat.
+                  child: ValueListenableBuilder<Offset>(
+                    key: ValueKey('bg-$_tabBackground'),
+                    valueListenable: MotionService.instance.tilt,
+                    builder: (context, tilt, _) => Transform.translate(
+                      offset: Offset(-tilt.dx * 5, tilt.dy * 4),
+                      child: Transform.scale(
+                        scale: 1.04,
+                        child: Image.asset(
+                          _tabBackground,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-              IndexedStack(
-                index: _tab,
-                children: [
-                  HomeScreen(
-                    prefs: widget.prefs,
-                    onOpenMenu: _openSidebar,
-                    onOpenChat: _openChat,
+              // Selubung gelap lembut supaya konten tetap nyaman dibaca.
+              IgnorePointer(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 520),
+                  curve: Curves.easeOut,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: _tabScrim,
+                      stops: const [0.0, 0.48, 1.0],
+                    ),
                   ),
-                  LessonsScreen(
-                    prefs: widget.prefs,
-                    onOpenMenu: _openSidebar,
-                    onOpenLesson: _openLesson,
-                    onPremium: _showPremium,
+                ),
+              ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 360),
+                reverseDuration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (currentChild, previousChildren) => Stack(
+                  fit: StackFit.expand,
+                  children: [...previousChildren, ?currentChild],
+                ),
+                transitionBuilder: (child, animation) {
+                  final slide = Tween<Offset>(
+                    begin: const Offset(0.04, 0.02),
+                    end: Offset.zero,
+                  ).animate(animation);
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(position: slide, child: child),
+                  );
+                },
+                child: KeyedSubtree(
+                  key: ValueKey('tab-$_tab'),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    child: _buildCurrentTab(),
                   ),
-                  ExploreScreen(
-                    prefs: widget.prefs,
-                    onOpenMenu: _openSidebar,
-                    onPremium: _showPremium,
-                  ),
-                  ProfileScreen(
-                    prefs: widget.prefs,
-                    accounts: widget.accounts,
-                    onOpenMenu: _openSidebar,
-                    onPremium: _showPremium,
-                    onReset: _resetDemo,
-                    onNameChanged: () => setState(() {}),
-                    onAccountChanged: _onAccountChanged,
-                    onOpenSettings: _openSettings,
-                  ),
-                ],
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: CuteBottomNav(
+                  currentIndex: _tab,
+                  onSelect: (index) {
+                    if (index == _tab) return;
+                    setState(() => _tab = index);
+                  },
+                ),
               ),
             ],
           ),
@@ -445,10 +581,13 @@ class _Benefit extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: OcinColors.mint.withValues(alpha: 0.2),
+              color: OcinColors.amber.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: OcinColors.amber.withValues(alpha: 0.28),
+              ),
             ),
-            child: Icon(icon, size: 18, color: Color(0xFF2A9D8F)),
+            child: Icon(icon, size: 18, color: OcinColors.amber),
           ),
           const SizedBox(width: 12),
           Expanded(

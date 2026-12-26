@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/lesson.dart';
 import '../theme/ocin_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/observatory.dart';
 
 class LessonDetailScreen extends StatelessWidget {
   final Lesson lesson;
@@ -26,66 +27,121 @@ class LessonDetailScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 226,
+            expandedHeight: 248,
             pinned: true,
-            backgroundColor: lesson.colorA,
+            backgroundColor: OcinColors.navy,
             surfaceTintColor: Colors.transparent,
             iconTheme: const IconThemeData(color: Colors.white),
             flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [lesson.colorA, lesson.colorB],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+              background: Builder(
+                builder: (context) {
+                  final mood = switch (lesson.level) {
+                    Level.pemula => SkyMood.dawn,
+                    Level.menengah => SkyMood.nebula,
+                    Level.lanjutan => SkyMood.deep,
+                  };
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ObservatoryBackdrop(
+                        mood: mood,
+                        child: const SizedBox.expand(),
                       ),
-                    ),
-                  ),
-                  const StarField(),
-                  Positioned(
-                    right: 18,
-                    bottom: 18,
-                    child: Text(
-                      lesson.emoji,
-                      style: const TextStyle(fontSize: 76),
-                    ),
-                  ),
-                  Positioned(
-                    left: 20,
-                    right: 96,
-                    bottom: 20,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          lesson.categories.join('  ·  ').toUpperCase(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
+                      Positioned(
+                        right: -40,
+                        top: 20,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 190,
+                            height: 190,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [
+                                  mood.accent.withValues(alpha: 0.25),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          lesson.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 90,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, OcinColors.navy],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ],
+                      ),
+                      Positioned(
+                        left: 20,
+                        right: 20,
+                        bottom: 18,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Container(
+                              width: 62,
+                              height: 62,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0xFFEDE2CC),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x66000000),
+                                    blurRadius: 18,
+                                    offset: Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                lesson.emoji,
+                                style: const TextStyle(fontSize: 32),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  HudLabel(
+                                    '${lesson.category.toUpperCase()} · ${lesson.level.label.toUpperCase()} · ${lesson.minutes} MENIT',
+                                    color: mood.accent,
+                                    fontSize: 8.8,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    lesson.title,
+                                    style: const TextStyle(
+                                      fontFamily: 'Fredoka',
+                                      color: Colors.white,
+                                      fontSize: 25,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -103,6 +159,11 @@ class LessonDetailScreen extends StatelessWidget {
                       color: OcinColors.ink,
                       fontWeight: FontWeight.w500,
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  const OcinGuide(
+                    message: 'Baca pelan-pelan. Ketuk "Tanya Ocin" di bawah kalau ada bagian yang masih bingung, ya!',
+                    icon: Icons.chat_bubble_outline,
                   ),
                   const SizedBox(height: 22),
                   ...lesson.sections.map(
@@ -256,19 +317,17 @@ class _FactBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassPanel(
+      radius: 20,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: OcinColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: OcinColors.line),
-      ),
+      tint: OcinColors.amber,
+      borderColor: OcinColors.amber.withValues(alpha: 0.28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text('⚡', style: TextStyle(fontSize: 18)),
+              const Icon(Icons.bolt_rounded, size: 19, color: OcinColors.amber),
               const SizedBox(width: 8),
               Text(
                 'Fakta cepat',
@@ -287,7 +346,7 @@ class _FactBox extends StatelessWidget {
                     padding: EdgeInsets.only(top: 7),
                     child: CircleAvatar(
                       radius: 3,
-                      backgroundColor: OcinColors.indigo,
+                      backgroundColor: OcinColors.amber,
                     ),
                   ),
                   const SizedBox(width: 10),

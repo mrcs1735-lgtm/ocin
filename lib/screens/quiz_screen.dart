@@ -8,6 +8,7 @@ import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/mascot.dart';
+import '../widgets/observatory.dart';
 
 /// Kuis pilihan ganda untuk satu materi, lengkap dengan umpan balik,
 /// penjelasan bersumber, hasil akhir, XP, dan tombol ulangi.
@@ -119,8 +120,11 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Kuis: ${widget.lesson.title}')),
-      body: SafeArea(
-        child: _finished ? _buildResult(context) : _buildQuestion(context),
+      body: ObservatoryBackdrop(
+        mood: SkyMood.deep,
+        child: SafeArea(
+          child: _finished ? _buildResult(context) : _buildQuestion(context),
+        ),
       ),
     );
   }

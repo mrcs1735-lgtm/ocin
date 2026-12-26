@@ -8,6 +8,7 @@ import 'package:app_melfa/screens/settings_screen.dart';
 import 'package:app_melfa/services/account_service.dart';
 import 'package:app_melfa/services/gamification_service.dart';
 import 'package:app_melfa/services/preferences_service.dart';
+import 'package:app_melfa/widgets/observatory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,13 +27,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openTab(
-    WidgetTester tester,
-    String label, {
-    String menuKey = 'open-sidebar',
-  }) async {
-    await openSidebar(tester, key: menuKey);
-    await tester.tap(find.byKey(Key('sidebar-$label')));
+  Future<void> openTab(WidgetTester tester, String label) async {
+    final id = switch (label) {
+      'Beranda' => 'home',
+      'Learn' => 'learn',
+      'Eksplore' => 'explore',
+      'Account' => 'account',
+      _ => label.toLowerCase(),
+    };
+    await tester.tap(find.byKey(Key('nav-$id')));
     await tester.pumpAndSettle();
   }
 
@@ -51,14 +54,48 @@ void main() {
     await openSidebar(tester);
     expect(find.text('Achievments'), findsOneWidget);
     expect(find.text('Daily Quest'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('sidebar-Learn')));
+    expect(find.byKey(const Key('sidebar-Beranda')), findsNothing);
+    expect(find.byKey(const Key('sidebar-Learn')), findsNothing);
+    expect(find.byKey(const Key('sidebar-Eksplore')), findsNothing);
+    expect(find.byKey(const Key('sidebar-Account')), findsNothing);
+    await tester.tapAt(const Offset(335, 300));
     await tester.pumpAndSettle();
+
+    await openTab(tester, 'Learn');
     expect(find.text('Astrion'), findsOneWidget);
     expect(find.text('Cosmera'), findsOneWidget);
     expect(find.text('Astrovex'), findsOneWidget);
 
-    await openTab(tester, 'Eksplore', menuKey: 'open-sidebar-learn');
-    expect(find.text('Eksplore 🚀'), findsOneWidget);
+    await openTab(tester, 'Eksplore');
+    expect(find.text('Eksplore'), findsWidgets);
+    expect(find.text('Fenomena langit'), findsOneWidget);
+  });
+
+  testWidgets('Bottom nav lucu berpindah tab', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-mascot')), findsOneWidget);
+    expect(find.byKey(const Key('nav-home')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-learn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Astrion'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-explore')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fenomena langit'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-account')));
+    await tester.pumpAndSettle();
+    expect(find.text('Badge pencapaian'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-home')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-mascot')), findsOneWidget);
   });
 
   testWidgets('Nama yang disimpan tampil di sidebar', (
@@ -190,7 +227,7 @@ void main() {
     expect(accounts.account?.name, 'Melfa');
     expect(prefs.savedUserName, 'Melfa');
 
-    await openTab(tester, 'Beranda', menuKey: 'open-sidebar-account');
+    await openTab(tester, 'Beranda');
     expect(find.byKey(const Key('home-mascot')), findsOneWidget);
   });
 
@@ -409,5 +446,214 @@ void main() {
     expect(find.text('Apa Itu Astronomi'), findsWidgets);
     expect(find.text('Sumber ilmiah'), findsOneWidget);
     expect(find.byKey(const Key('lesson-quiz')), findsOneWidget);
+  });
+
+  testWidgets('Tap Ocin memantul, mengganti sapaan, lalu bubble menyingkir', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hai! Aku Ocin'), findsOneWidget);
+
+    // Sapaan pertama menghilang otomatis setelah 8 detik.
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hai! Aku Ocin'), findsNothing);
+
+    // Tap Ocin memunculkan sapaan berikutnya.
+    await tester.tap(find.byKey(const Key('home-mascot-tap')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Eh, kamu balik lagi'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home-mascot-tap')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Langit malam ini cerah'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Langit malam ini cerah'), findsNothing);
+  });
+
+  testWidgets('Bubble sapaan Ocin bisa diketuk untuk membuka chat', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('ocin-bubble-tap')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Panduan belajar astronomi'), findsOneWidget);
+  });
+
+  testWidgets('Pojok kanan atas beranda punya tombol notifikasi dan bintang', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      PreferencesService.starBalanceKey: 12,
+    });
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    final notif = find.byKey(const Key('home-notifications'));
+    final stars = find.byKey(const Key('home-stars'));
+    expect(notif, findsOneWidget);
+    expect(stars, findsOneWidget);
+    expect(
+      find.descendant(of: stars, matching: find.text('12')),
+      findsOneWidget,
+    );
+
+    // Tombol notifikasi membuka ruang Notifikasi.
+    await tester.tap(notif);
+    await tester.pumpAndSettle();
+    expect(find.text('Notifikasi'), findsWidgets);
+    expect(find.text('Belum ada notifikasi baru'), findsOneWidget);
+    // Halaman notifikasi memakai latar kabin berjendela tanpa jendela langit kecil.
+    expect(find.byType(SkyPortal), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/cozy_cabin_bg.png',
+      ),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tombol bintang membuka Shop untuk menukar bintang.
+    await tester.tap(find.byKey(const Key('home-stars')));
+    await tester.pumpAndSettle();
+    expect(find.text('Shop'), findsWidgets);
+    expect(find.text('Segera hadir'), findsOneWidget);
+  });
+
+  testWidgets('Saldo bintang bisa ditambah dan dipakai di Shop', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+    expect(prefs.starBalance, 0);
+
+    await prefs.addStars(20);
+    expect(prefs.starBalance, 20);
+    expect(await prefs.spendStars(15), isTrue);
+    expect(prefs.starBalance, 5);
+    expect(await prefs.spendStars(10), isFalse);
+    expect(prefs.starBalance, 5);
+  });
+
+  testWidgets('Geser ke samping di beranda langsung membuka sidebar', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    // Geser ke kanan dari tengah layar (bukan hanya dari tepi kiri).
+    await tester.fling(
+      find.byKey(const Key('home-mascot')),
+      const Offset(260, 0),
+      1200,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Achievments'), findsOneWidget);
+    expect(find.byKey(const Key('sidebar-Chat Ocin')), findsOneWidget);
+  });
+
+  testWidgets('Tap kepala dan perut Ocin memberi reaksi berbeda', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    final rect = tester.getRect(find.byKey(const Key('home-mascot-tap')));
+    // Tap kepala: Ocin menutup mata senang dan memantul.
+    await tester.tapAt(Offset(rect.center.dx, rect.top + rect.height * 0.32));
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byKey(const Key('mascot-happy-eyes')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mascot-pose-1')), findsOneWidget);
+
+    // Tap perut: Ocin bergoyang lucu.
+    await tester.pumpAndSettle();
+    await tester.tapAt(Offset(rect.center.dx, rect.top + rect.height * 0.78));
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byKey(const ValueKey('mascot-pose-2')), findsOneWidget);
+  });
+
+  testWidgets('Tap jendela mengubah fase bulan', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    // Tunggu bubble sapaan menyingkir agar jendela tidak tertutup.
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('moon-phase-0')), findsOneWidget);
+    final rect = tester.getRect(find.byKey(const Key('home-window-tap')));
+    await tester.tapAt(
+      Offset(rect.left + rect.width * 0.28, rect.top + rect.height * 0.24),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const ValueKey('moon-phase-1')), findsOneWidget);
+
+    await tester.tapAt(
+      Offset(rect.left + rect.width * 0.28, rect.top + rect.height * 0.24),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const ValueKey('moon-phase-2')), findsOneWidget);
+  });
+
+  testWidgets('Stiker jendela menampilkan XP dan streak', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      PreferencesService.quizXpKey: 120,
+      PreferencesService.quizStreakKey: 3,
+    });
+    final prefs = await PreferencesService.load();
+
+    await tester.pumpWidget(OcinApp(prefs: prefs));
+    await tester.pumpAndSettle();
+
+    final tag = find.byKey(const Key('home-sky-tag'));
+    expect(tag, findsOneWidget);
+    expect(
+      find.descendant(of: tag, matching: find.text('120 XP')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: tag, matching: find.text('3 hari')),
+      findsOneWidget,
+    );
   });
 }

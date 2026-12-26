@@ -5,6 +5,7 @@ import '../data/formulas.dart';
 import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/observatory.dart';
 
 class PhysicsMathScreen extends StatelessWidget {
   final PreferencesService prefs;
@@ -19,114 +20,150 @@ class PhysicsMathScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          const SliverAppBar(
-            expandedHeight: 170,
-            pinned: true,
-            backgroundColor: OcinColors.navy,
-            surfaceTintColor: Colors.transparent,
-            iconTheme: IconThemeData(color: Colors.white),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [OcinColors.surface, OcinColors.peach],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                  ),
-                  StarField(),
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 18,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Physics & Math',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Rumus di balik fenomena alam semesta',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: OcinColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
+      backgroundColor: OcinColors.navy,
+      body: ObservatoryBackdrop(
+        mood: SkyMood.nebula,
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 190,
+              pinned: true,
+              backgroundColor: OcinColors.navy,
+              surfaceTintColor: Colors.transparent,
+              iconTheme: const IconThemeData(color: Colors.white),
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: OcinColors.lilac.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Center(
-                        child: Text('🧮', style: TextStyle(fontSize: 22)),
+                    const ObservatoryBackdrop(
+                      mood: SkyMood.nebula,
+                      child: SizedBox.expand(),
+                    ),
+                    const Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 64,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, OcinColors.navy],
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Text(
-                        'Ketuk rumus untuk melihat arti variabel, langkah '
-                        'penyelesaian, dan contohnya.',
-                        style: TextStyle(fontSize: 12.5, height: 1.4),
+                    const Positioned(
+                      right: 20,
+                      bottom: 20,
+                      child: SkyPortal(
+                        mood: SkyMood.nebula,
+                        width: 72,
+                        height: 88,
+                      ),
+                    ),
+                    const Positioned(
+                      left: 20,
+                      right: 106,
+                      bottom: 20,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          HudLabel(
+                            'JENDELA HITUNG · HUD',
+                            color: Color(0xFFC7A6F5),
+                            fontSize: 8.8,
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Physics & Math',
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Rumus di balik fenomena alam semesta',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-          SliverList.builder(
-            itemCount: formulas.length,
-            itemBuilder: (context, index) {
-              final formula = formulas[index];
-              final locked = formula.premium && !prefs.isPremium;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  index == 0 ? 10 : 6,
-                  20,
-                  index == formulas.length - 1 ? 28 : 6,
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+                child: GlassPanel(
+                  radius: 18,
+                  padding: const EdgeInsets.all(14),
+                  tint: const Color(0xFFC7A6F5),
+                  borderColor: const Color(0xFFC7A6F5).withValues(alpha: 0.28),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFC7A6F5)
+                              .withValues(alpha: 0.16),
+                          border: Border.all(
+                            color: const Color(0xFFC7A6F5)
+                                .withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.calculate_rounded,
+                          color: Color(0xFFC7A6F5),
+                          size: 21,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Ketuk rumus untuk melihat arti variabel, langkah '
+                          'penyelesaian, dan contohnya.',
+                          style: TextStyle(fontSize: 12.5, height: 1.4),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: _FormulaCard(
-                  formula: formula,
-                  locked: locked,
-                  onPremium: onPremium,
-                ),
-              );
-            },
-          ),
-        ],
+              ),
+            ),
+            SliverList.builder(
+              itemCount: formulas.length,
+              itemBuilder: (context, index) {
+                final formula = formulas[index];
+                final locked = formula.premium && !prefs.isPremium;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    index == 0 ? 10 : 6,
+                    20,
+                    index == formulas.length - 1 ? 28 : 6,
+                  ),
+                  child: _FormulaCard(
+                    formula: formula,
+                    locked: locked,
+                    onPremium: onPremium,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

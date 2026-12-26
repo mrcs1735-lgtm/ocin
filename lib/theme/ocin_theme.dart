@@ -18,6 +18,50 @@ abstract final class OcinColors {
   static const ink = Color(0xFFF5F3EF);
   static const muted = Color(0xFFA0AEC0);
   static const line = Color(0xFF2D3748);
+
+  // Bahan baru untuk arah "Cozy Observatory · Jurnal Pilot Bintang".
+  static const paper = Color(0xFF27221B);
+  static const paperDeep = Color(0xFF1E1A15);
+  static const paperInk = Color(0xFFF4EADB);
+  static const paperMuted = Color(0xFFB9AC99);
+  static const paperLine = Color(0xFF473D30);
+  static const glass = Color(0xFF1D2735);
+  static const glassSoft = Color(0x24FFFFFF);
+  static const night = Color(0xFF0A1020);
+  static const sky = Color(0xFF5E86C6);
+}
+
+/// Transisi halaman "airlock": konten muncul seperti pintu kabin terbuka.
+class AirlockPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AirlockPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: curved, curve: const Interval(0.0, 0.7)),
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.075, 0.025),
+          end: Offset.zero,
+        ).animate(curved),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.975, end: 1).animate(curved),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 class OcinTheme {
@@ -203,6 +247,15 @@ class OcinTheme {
         activeTrackColor: OcinColors.amber,
         thumbColor: OcinColors.amber,
         inactiveTrackColor: OcinColors.line,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: AirlockPageTransitionsBuilder(),
+          TargetPlatform.iOS: AirlockPageTransitionsBuilder(),
+          TargetPlatform.linux: AirlockPageTransitionsBuilder(),
+          TargetPlatform.macOS: AirlockPageTransitionsBuilder(),
+          TargetPlatform.windows: AirlockPageTransitionsBuilder(),
+        },
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

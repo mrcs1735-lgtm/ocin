@@ -9,7 +9,7 @@ import '../services/account_service.dart';
 import '../services/gamification_service.dart';
 import '../services/preferences_service.dart';
 import '../theme/ocin_theme.dart';
-import '../widgets/common.dart';
+import '../widgets/observatory.dart';
 import '../widgets/ocin_sidebar.dart';
 import '../widgets/name_dialog.dart';
 
@@ -138,69 +138,89 @@ class ProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: SidebarMenuButton(
+            ObservatoryHeader(
+              leading: SidebarMenuButton(
                 key: const Key('open-sidebar-account'),
                 onTap: onOpenMenu,
               ),
+              kicker: 'JENDELA 03 · KABIN HANGAT',
+              title: 'Account',
+              subtitle: 'Catatan perjalananmu bersama Ocin.',
+              mood: SkyMood.warm,
             ),
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [OcinColors.navy, OcinColors.navySoft],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Stack(
+            const SizedBox(height: 14),
+            const OcinGuide(
+              message: 'Profil, level, dan stiker pencapaianmu tersimpan rapi di jurnal ini.',
+              icon: Icons.person_rounded,
+              accent: OcinColors.peach,
+            ),
+            const SizedBox(height: 20),
+            GlassPanel(
+              blur: true,
+              radius: 26,
+              tint: OcinColors.amber,
+              borderColor: OcinColors.amber.withValues(alpha: 0.32),
+              hudCorners: true,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Positioned.fill(child: StarField()),
+                  const HudLabel(
+                    'PILOT PROFILE · KABIN 03',
+                    color: OcinColors.amber,
+                    fontSize: 8.8,
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       GestureDetector(
                         onTap: () => _pickPhoto(context),
-                        child: Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 38,
-                              backgroundColor: OcinColors.surface,
-                              backgroundImage: prefs.profilePhotoPath != null
-                                  ? FileImage(File(prefs.profilePhotoPath!))
-                                  : null,
-                              child: prefs.profilePhotoPath == null
-                                  ? const Icon(
-                                      Icons.person_rounded,
-                                      color: Colors.white,
-                                      size: 38,
-                                    )
-                                  : null,
-                            ),
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  color: OcinColors.indigo,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
+                        child: GlowRing(
+                          progress: GamificationService.progressToNext(
+                            prefs.quizXp,
+                          ),
+                          size: 86,
+                          strokeWidth: 4,
+                          color: OcinColors.amber,
+                          child: Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 35,
+                                backgroundColor: OcinColors.surface,
+                                backgroundImage: prefs.profilePhotoPath != null
+                                    ? FileImage(File(prefs.profilePhotoPath!))
+                                    : null,
+                                child: prefs.profilePhotoPath == null
+                                    ? const Icon(
+                                        Icons.person_rounded,
+                                        color: Colors.white,
+                                        size: 34,
+                                      )
+                                    : null,
+                              ),
+                              Positioned(
+                                right: -2,
+                                bottom: -2,
+                                child: Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    color: OcinColors.amber,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: OcinColors.navy,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 12,
                                     color: OcinColors.navy,
-                                    width: 2,
                                   ),
                                 ),
-                                child: const Icon(
-                                  Icons.camera_alt_rounded,
-                                  size: 12,
-                                  color: Colors.white,
-                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -213,36 +233,79 @@ class ProfileScreen extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                                fontFamily: 'Fredoka',
+                                color: OcinColors.ink,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Text(
                               isPremium ? 'Premium member' : 'Akun gratis',
                               style: const TextStyle(
                                 color: OcinColors.lilac,
-                                fontSize: 12.5,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (prefs.profilePhotoPath != null)
-                              TextButton(
-                                onPressed: () => _removePhoto(context),
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: const Size(0, 28),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: const Text(
-                                  'Hapus foto',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: OcinColors.muted,
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.06),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.bolt_rounded,
+                                        size: 13,
+                                        color: OcinColors.amber,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        '${prefs.quizXp} XP',
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: OcinColors.ink,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
+                                if (prefs.profilePhotoPath != null) ...[
+                                  const SizedBox(width: 6),
+                                  TextButton(
+                                    onPressed: () => _removePhoto(context),
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: const Size(0, 28),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      'Hapus foto',
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        color: OcinColors.muted,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -254,13 +317,11 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 18),
             _LevelCard(prefs: prefs),
             const SizedBox(height: 18),
-            Container(
+            GlassPanel(
+              radius: 22,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: OcinColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: OcinColors.line),
-              ),
+              tint: OcinColors.mint,
+              borderColor: OcinColors.mint.withValues(alpha: 0.24),
               child: account == null
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,12 +478,20 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Badge pencapaian',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Badge pencapaian',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                HudLabel(
+                  '${unlockedIds.length}/${GamificationService.badges.length} STIKER',
+                  color: OcinColors.lilac,
+                  fontSize: 8.5,
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             GridView.builder(
@@ -445,16 +514,37 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             if (!isPremium)
-              Container(
+              GlassPanel(
+                radius: 22,
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: OcinColors.amber.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                tint: OcinColors.amber,
+                borderColor: OcinColors.amber.withValues(alpha: 0.4),
+                hudCorners: true,
                 child: Column(
                   children: [
-                    const Text('💎', style: TextStyle(fontSize: 30)),
-                    const SizedBox(height: 8),
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: OcinColors.amber.withValues(alpha: 0.16),
+                        border: Border.all(
+                          color: OcinColors.amber.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.diamond_outlined,
+                        color: OcinColors.amber,
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const HudLabel(
+                      'OCIN PREMIUM',
+                      color: OcinColors.amber,
+                      fontSize: 9.5,
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       'Upgrade ke Ocin Premium',
                       style: Theme.of(context).textTheme.titleMedium,
@@ -542,7 +632,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Dibuat dengan 🐹 untuk para penjelajah langit.',
+              'Dibuat untuk para penjelajah langit bersama Ocin.',
               style: TextStyle(fontSize: 11, color: OcinColors.muted),
             ),
           ],
@@ -564,66 +654,52 @@ class _LevelCard extends StatelessWidget {
     final tier = GamificationService.tierForXp(xp);
     final next = GamificationService.nextTier(xp);
     final toNext = GamificationService.xpToNext(xp);
+    final progress = GamificationService.progressToNext(xp);
 
-    return Container(
+    return GlassPanel(
+      radius: 22,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: OcinColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: OcinColors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      tint: tier.color,
+      borderColor: tier.color.withValues(alpha: 0.3),
+      hudCorners: true,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: tier.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(tier.icon, color: tier.color, size: 23),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'LEVEL $level · ${tier.title}',
-                      style: const TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: OcinColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      next == null
-                          ? '$xp XP · level maksimum'
-                          : '$xp XP · $toNext XP lagi menuju level ${level + 1}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: OcinColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          GlowRing(
+            progress: progress,
+            size: 58,
+            strokeWidth: 5,
+            color: tier.color,
+            child: Icon(tier.icon, color: tier.color, size: 21),
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: GamificationService.progressToNext(xp),
-              minHeight: 7,
-              backgroundColor: OcinColors.line,
-              valueColor: AlwaysStoppedAnimation<Color>(tier.color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LEVEL $level · ${tier.title}',
+                  style: const TextStyle(
+                    fontFamily: 'Fredoka',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: OcinColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  next == null
+                      ? '$xp XP · level maksimum'
+                      : '$xp XP · $toNext XP lagi menuju level ${level + 1}',
+                  style: const TextStyle(fontSize: 11, color: OcinColors.muted),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 6),
+          HudLabel(
+            '${(progress * 100).round()}%',
+            color: tier.color,
+            fontSize: 9.5,
           ),
         ],
       ),
@@ -639,30 +715,58 @@ class _BadgeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = unlocked
+        ? badge.color
+        : OcinColors.paperMuted.withValues(alpha: 0.55);
+    final titleColor = unlocked
+        ? OcinColors.paperInk
+        : OcinColors.paperMuted.withValues(alpha: 0.65);
+    final descColor = unlocked
+        ? OcinColors.paperMuted
+        : OcinColors.paperMuted.withValues(alpha: 0.45);
+
     return Container(
-      padding: const EdgeInsets.all(11),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: unlocked
-            ? badge.color.withValues(alpha: 0.14)
-            : OcinColors.surface.withValues(alpha: 0.6),
+            ? Color.alphaBlend(
+                badge.color.withValues(alpha: 0.13),
+                const Color(0xFF262119),
+              )
+            : const Color(0xCC181E27),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: unlocked
-              ? badge.color.withValues(alpha: 0.6)
-              : OcinColors.line,
+              ? badge.color.withValues(alpha: 0.62)
+              : OcinColors.paperLine.withValues(alpha: 0.7),
         ),
+        boxShadow: unlocked
+            ? [
+                BoxShadow(
+                  color: badge.color.withValues(alpha: 0.14),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: Row(
         children: [
-          Icon(
-            badge.icon,
-            color: unlocked ? badge.color : OcinColors.muted,
-            size: 21,
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: iconColor.withValues(alpha: 0.14),
+              border: Border.all(color: iconColor.withValues(alpha: 0.4)),
+            ),
+            child: Icon(badge.icon, color: iconColor, size: 16),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   badge.title,
@@ -671,7 +775,7 @@ class _BadgeTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
-                    color: unlocked ? OcinColors.ink : OcinColors.muted,
+                    color: titleColor,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -679,9 +783,10 @@ class _BadgeTile extends StatelessWidget {
                   unlocked ? badge.description : 'Terkunci',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 9.5,
-                    color: OcinColors.muted,
+                    height: 1.15,
+                    color: descColor,
                   ),
                 ),
               ],
@@ -707,28 +812,48 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: OcinColors.surface,
         borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xE61D2735), Color(0xCC121A25)],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: OcinColors.indigo, size: 20),
-          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(icon, color: OcinColors.amber, size: 18),
+              const Spacer(),
+              Container(
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: OcinColors.amber.withValues(alpha: 0.55),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           Text(
             value,
             style: const TextStyle(
+              fontFamily: 'Fredoka',
               fontSize: 24,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: OcinColors.ink,
+              height: 1.1,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: OcinColors.muted),
+            style: const TextStyle(fontSize: 10.5, color: OcinColors.muted),
           ),
         ],
       ),
@@ -759,8 +884,9 @@ class _MenuTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: OcinColors.surface,
+            color: OcinColors.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: Row(
             children: [
@@ -768,10 +894,13 @@ class _MenuTile extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: OcinColors.lilac.withValues(alpha: 0.2),
+                  color: OcinColors.amber.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: OcinColors.amber.withValues(alpha: 0.22),
+                  ),
                 ),
-                child: Icon(icon, color: OcinColors.indigo, size: 20),
+                child: Icon(icon, color: OcinColors.amber, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
